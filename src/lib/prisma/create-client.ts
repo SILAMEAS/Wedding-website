@@ -3,6 +3,21 @@ import { PrismaClient } from "@/generated/prisma/client";
 
 type PgConfig = { connectionString: string; ssl?: { ca: string; rejectUnauthorized: true } };
 
+/*
+ * Pool tuning for a remote database. Opening a TLS connection to a managed
+ * database far away costs over a second, so idle connections are kept for
+ * several minutes (node-pg's default closes them after 10s, so the first save
+ * after a short pause paid that cost again) and TCP keep-alive stops
+ * NAT/firewalls from silently dropping them.
+ */
+const POOL_OPTIONS = {
+  max: 10,
+  idleTimeoutMillis: 5 * 60_000,
+  connectionTimeoutMillis: 15_000,
+  keepAlive: true,
+  keepAliveInitialDelayMillis: 10_000,
+} as const;
+
 /**
  * Connection config for node-pg.
  *
@@ -30,6 +45,6 @@ export function buildPgConfig(connectionString: string, caCert = process.env.DAT
  * from ./client instead.
  */
 export function createPrismaClient(connectionString: string): PrismaClient {
-  const adapter = new PrismaPg(buildPgConfig(connectionString));
+  const adapter = new PrismaPg({ ...buildPgConfig(connectionString), ...POOL_OPTIONS });
   return new PrismaClient({ adapter });
 }

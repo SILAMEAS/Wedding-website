@@ -22,11 +22,15 @@ export default async function GroupDetailPage({ params }: PageProps<"/admin/grou
   const ctx = await requireAdmin();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const group = await getGroup(ctx, id).catch((e) => {
-    if (e instanceof AppError && e.code === "notFound") notFound();
-    throw e;
-  });
-  const [t, ti, available] = await Promise.all([getTranslations("Admin.groups"), getTranslations("Admin.invitations"), listAvailableGuests(ctx)]);
+  const [group, t, ti, available] = await Promise.all([
+    getGroup(ctx, id).catch((e) => {
+      if (e instanceof AppError && e.code === "notFound") notFound();
+      throw e;
+    }),
+    getTranslations("Admin.groups"),
+    getTranslations("Admin.invitations"),
+    listAvailableGuests(ctx),
+  ]);
   const live = group.invitations.find((i) => i.status !== "REVOKED");
   const members = group.members.filter((m) => !m.archivedAt);
 

@@ -59,5 +59,5 @@ export async function revealInvitationLinkAction(id: unknown): Promise<ActionRes
   return adminAction("invitation.reveal", uuid, id, async (ctx, invitationId) => {
     const { url } = await invitations.revealInvitationLink(ctx, invitationId, defaultLocale);
     return { url };
-  });
+  }, { refresh: false });
 }

@@ -2,7 +2,6 @@
 
 import { ArrowLeft, ArrowRight, Pencil, Star, Trash2, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmAction } from "@/components/admin/confirm-action";
@@ -20,7 +19,6 @@ type Photo = { id: string; src: string; caption: Loc; alt: Loc };
 export function PhotoManager({ albumId, coverPhotoId, photos }: { albumId: string; coverPhotoId: string | null; photos: Photo[] }) {
   const t = useTranslations("Admin.gallery");
   const errorText = useErrorText();
-  const router = useRouter();
   const inputId = useId();
   const { run, pending } = useAction();
   const [progress, setProgress] = useState<{ done: number; total: number; failed: number } | null>(null);
@@ -111,10 +109,7 @@ export function PhotoManager({ albumId, coverPhotoId, photos }: { albumId: strin
           {editing && (
             <CaptionForm
               photo={editing}
-              onDone={() => {
-                setEditing(null);
-                router.refresh();
-              }}
+              onDone={() => setEditing(null)}
             />
           )}
         </DialogContent>

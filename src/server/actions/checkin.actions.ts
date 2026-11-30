@@ -8,15 +8,15 @@ import * as checkin from "@/server/services/checkin.service";
 import { adminAction } from "./admin-action";
 
 export async function lookupScanAction(scanned: unknown): Promise<ActionResult<checkin.CheckInParty>> {
-  return adminAction("checkin.scan", z.string().max(500), scanned, (ctx, s) => checkin.lookupScan(ctx, s));
+  return adminAction("checkin.scan", z.string().max(500), scanned, (ctx, s) => checkin.lookupScan(ctx, s), { refresh: false });
 }
 
 export async function lookupInvitationAction(id: unknown): Promise<ActionResult<checkin.CheckInParty>> {
-  return adminAction("checkin.lookup", uuid, id, (ctx, i) => checkin.lookupInvitation(ctx, i));
+  return adminAction("checkin.lookup", uuid, id, (ctx, i) => checkin.lookupInvitation(ctx, i), { refresh: false });
 }
 
 export async function searchPartiesAction(q: unknown) {
-  return adminAction("checkin.search", z.string().max(100), q, (ctx, s) => checkin.searchParties(ctx, s));
+  return adminAction("checkin.search", z.string().max(100), q, (ctx, s) => checkin.searchParties(ctx, s), { refresh: false });
 }
 
 export async function confirmCheckInAction(input: unknown): Promise<ActionResult> {

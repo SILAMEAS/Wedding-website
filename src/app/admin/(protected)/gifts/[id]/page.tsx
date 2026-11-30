@@ -27,11 +27,14 @@ export default async function GiftDetailPage({ params }: PageProps<"/admin/gifts
   const ctx = await requireAdmin();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const g = await getGift(ctx, id).catch((e) => {
-    if (e instanceof AppError && e.code === "notFound") notFound();
-    throw e;
-  });
-  const [t, locale] = await Promise.all([getTranslations("Admin.gifts"), getLocale() as Promise<AppLocale>]);
+  const [g, t, locale] = await Promise.all([
+    getGift(ctx, id).catch((e) => {
+      if (e instanceof AppError && e.code === "notFound") notFound();
+      throw e;
+    }),
+    getTranslations("Admin.gifts"),
+    getLocale() as Promise<AppLocale>,
+  ]);
   const owner = g.invitation?.guest ?? g.invitation?.group;
   const money = (v: { toFixed(n: number): string } | string | null | undefined) => (v == null ? "—" : formatMoney(typeof v === "string" ? v : v.toFixed(2), g.currency, locale));
 

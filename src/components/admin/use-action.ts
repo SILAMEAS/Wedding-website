@@ -32,7 +32,9 @@ export function useAction() {
           if (result.ok) {
             if (opts.success) toast.success(opts.success);
             opts.onSuccess?.(result.data);
-            if (opts.refresh !== false) router.refresh();
+            // adminAction already refreshes the current page inside the action
+            // response; a second router.refresh() would re-render it again.
+            if (opts.refresh === true) router.refresh();
           } else {
             if (result.error === "unauthorized") router.push("/admin/login");
             toast.error(tErr(result.error, result.details ?? {}));

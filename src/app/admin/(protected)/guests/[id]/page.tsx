@@ -22,11 +22,15 @@ export default async function EditGuestPage({ params }: PageProps<"/admin/guests
   const ctx = await requireAdmin();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const guest = await getGuest(ctx, id).catch((e) => {
-    if (e instanceof AppError && e.code === "notFound") notFound();
-    throw e;
-  });
-  const [t, ti, groups] = await Promise.all([getTranslations("Admin.guests"), getTranslations("Admin.invitations"), listGroupOptions(ctx)]);
+  const [guest, t, ti, groups] = await Promise.all([
+    getGuest(ctx, id).catch((e) => {
+      if (e instanceof AppError && e.code === "notFound") notFound();
+      throw e;
+    }),
+    getTranslations("Admin.guests"),
+    getTranslations("Admin.invitations"),
+    listGroupOptions(ctx),
+  ]);
   const live = guest.invitations.find((i) => i.status !== "REVOKED");
 
   return (

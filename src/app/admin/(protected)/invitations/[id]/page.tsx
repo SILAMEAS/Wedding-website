@@ -25,11 +25,16 @@ export default async function InvitationDetailPage({ params, searchParams }: Pag
   const { id } = await params;
   const isNew = (await searchParams).new === "1";
   if (!z.uuid().safeParse(id).success) notFound();
-  const inv = await getInvitation(ctx, id).catch((e) => {
-    if (e instanceof AppError && e.code === "notFound") notFound();
-    throw e;
-  });
-  const [t, tc, locale, history] = await Promise.all([getTranslations("Admin.invitations"), getTranslations("Admin.common"), getLocale() as Promise<AppLocale>, getRsvpHistory(ctx, id)]);
+  const [inv, t, tc, locale, history] = await Promise.all([
+    getInvitation(ctx, id).catch((e) => {
+      if (e instanceof AppError && e.code === "notFound") notFound();
+      throw e;
+    }),
+    getTranslations("Admin.invitations"),
+    getTranslations("Admin.common"),
+    getLocale() as Promise<AppLocale>,
+    getRsvpHistory(ctx, id),
+  ]);
   const owner = inv.type === "INDIVIDUAL" ? inv.guest : inv.group;
   const ownerHref = inv.type === "INDIVIDUAL" ? `/admin/guests/${inv.guest?.id}` : `/admin/groups/${inv.group?.id}`;
   const members = inv.type === "INDIVIDUAL" ? (inv.guest ? [inv.guest] : []) : (inv.group?.members ?? []);

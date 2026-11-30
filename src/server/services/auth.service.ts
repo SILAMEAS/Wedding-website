@@ -79,11 +79,33 @@ export async function login(usernameInput: string, password: string, meta: Reque
   return { sessionToken, expiresAt };
 }
 
+/*
+ * Short-lived in-process cache of validated sessions. Every admin page render
+ * and Server Action validates the session; against a remote database that is a
+ * full network round trip each time. Entries live SESSION_CACHE_MS at most and
+ * never past the session's own expiry. Logout / revoke / password change clear
+ * it immediately in this process; on other server instances a revocation takes
+ * effect within SESSION_CACHE_MS.
+ */
+const SESSION_CACHE_MS = 30_000;
+type CachedSession = { ctx: Omit<AdminContext, "ipHash">; until: number };
+const sessionCache = new Map<string, CachedSession>();
+
+function clearSessionCache(): void {
+  sessionCache.clear();
+}
+
 /** Resolves a raw session cookie value to an AdminContext, or null if invalid/expired/revoked. */
 export async function validateSession(rawToken: string | undefined, ipHash: string | null): Promise<AdminContext | null> {
   if (!rawToken || rawToken.length > 100) return null;
+  const tokenHash = sha256(rawToken);
+  const cached = sessionCache.get(tokenHash);
+  if (cached) {
+    if (cached.until > Date.now()) return { ...cached.ctx, ipHash };
+    sessionCache.delete(tokenHash);
+  }
   const session = await prisma.adminSession.findUnique({
-    where: { tokenHash: sha256(rawToken) },
+    where: { tokenHash },
     include: { adminUser: { select: { id: true, role: true, displayName: true, isActive: true, passwordChangedAt: true } } },
   });
   const now = Date.now();
@@ -101,13 +123,15 @@ export async function validateSession(rawToken: string | undefined, ipHash: stri
   if (now - session.lastSeenAt.getTime() > TOUCH_INTERVAL_MS) {
     await prisma.adminSession.update({ where: { id: session.id }, data: { lastSeenAt: new Date(now) } });
   }
-  return {
+  const ctx = {
     adminUserId: session.adminUser.id,
     sessionId: session.id,
     role: session.adminUser.role,
     displayName: session.adminUser.displayName,
-    ipHash,
   };
+  if (sessionCache.size > 500) sessionCache.clear(); // bound memory
+  sessionCache.set(tokenHash, { ctx, until: Math.min(now + SESSION_CACHE_MS, session.expiresAt.getTime()) });
+  return { ...ctx, ipHash };
 }
 
 export async function logout(ctx: AdminContext): Promise<void> {
@@ -115,6 +139,7 @@ export async function logout(ctx: AdminContext): Promise<void> {
     await tx.adminSession.updateMany({ where: { id: ctx.sessionId, revokedAt: null }, data: { revokedAt: new Date() } });
     await recordAudit(tx, ctx, { action: "auth.logout", entityType: "AdminSession", entityId: ctx.sessionId });
   });
+  clearSessionCache();
 }
 
 export async function changePassword(ctx: AdminContext, currentPassword: string, newPassword: string): Promise<void> {
@@ -135,6 +160,7 @@ export async function changePassword(ctx: AdminContext, currentPassword: string,
     await tx.adminSession.update({ where: { id: ctx.sessionId }, data: { createdAt: now } });
     await recordAudit(tx, ctx, { action: "auth.password_change", entityType: "AdminUser", entityId: user.id });
   });
+  clearSessionCache();
 }
 
 export async function listSessions(ctx: AdminContext) {
@@ -158,10 +184,11 @@ export async function revokeSession(ctx: AdminContext, sessionId: string): Promi
     if (res.count === 0) throw new AppError("notFound");
     await recordAudit(tx, ctx, { action: "auth.session_revoke", entityType: "AdminSession", entityId: sessionId });
   });
+  clearSessionCache();
 }
 
 export async function revokeOtherSessions(ctx: AdminContext): Promise<number> {
-  return prisma.$transaction(async (tx) => {
+  const count = await prisma.$transaction(async (tx) => {
     const res = await tx.adminSession.updateMany({
       where: { adminUserId: ctx.adminUserId, id: { not: ctx.sessionId }, revokedAt: null },
       data: { revokedAt: new Date() },
@@ -169,4 +196,6 @@ export async function revokeOtherSessions(ctx: AdminContext): Promise<number> {
     await recordAudit(tx, ctx, { action: "auth.sessions_revoke_all", entityType: "AdminSession", metadata: { count: res.count } });
     return res.count;
   });
+  clearSessionCache();
+  return count;
 }

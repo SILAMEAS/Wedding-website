@@ -40,7 +40,7 @@ export async function restoreGuestAction(id: unknown): Promise<ActionResult> {
 }
 
 export async function previewImportAction(input: unknown): Promise<ActionResult<importer.ImportPreview>> {
-  return adminAction("guest.importPreview", importCommitSchema, input, (ctx, d) => importer.previewImport(ctx, d.csv));
+  return adminAction("guest.importPreview", importCommitSchema, input, (ctx, d) => importer.previewImport(ctx, d.csv), { refresh: false });
 }
 
 export async function commitImportAction(input: unknown): Promise<ActionResult<{ created: number; groupsCreated: number }>> {
