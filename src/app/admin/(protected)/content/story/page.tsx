@@ -28,6 +28,11 @@ export default async function StoryPage() {
             howWeMet: parseLocalized(story.howWeMet),
             journey: parseLocalized(story.journey),
             engagement: parseLocalized(story.engagement),
+            groomFather: parseLocalized(story.groomFather),
+            groomMother: parseLocalized(story.groomMother),
+            brideFather: parseLocalized(story.brideFather),
+            brideMother: parseLocalized(story.brideMother),
+            lunarDate: parseLocalized(story.lunarDate),
             groomPortraitAssetId: s.groomPortraitAssetId,
             bridePortraitAssetId: s.bridePortraitAssetId,
           }}

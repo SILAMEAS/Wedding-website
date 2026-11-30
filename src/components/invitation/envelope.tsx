@@ -1,15 +1,22 @@
 "use client";
 
-import { Music2, Pause } from "lucide-react";
+import { MailOpen, Music2, Pause } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { GoldGradientDefs, KbachCorner, LotusMark, PlaqueOrnament } from "@/components/wedding/kbach";
 import { openInvitationAction } from "@/server/actions/public-invitation.actions";
 
 type Props = {
   token: string;
   storageKey: string;
-  greeting: string; // "Dear …"
+  greeting: string; // "Dear …" (accessible name of the cover)
+  /** Guest name shown on the gold plaque. */
+  guestName: string;
+  /** e.g. សិរីមង្គលអាពាហ៍ពិពាហ៍ */
+  title: string;
+  /** e.g. សូមគោរពអញ្ជើញ */
+  inviteLabel: string;
   invitedLine: string;
   coupleLine: string;
   openLabel: string;
@@ -20,13 +27,15 @@ type Props = {
 };
 
 /**
- * Sealed envelope → opens on tap → reveals the invitation.
+ * Cover in the traditional style (cream silk, gold frame, burgundy ribbon with a
+ * wax seal, the guest's name on a gold plaque) → on tap the seal lifts and the
+ * ribbon parts → reveals the invitation.
  * - The page content is server-rendered behind it and `inert` until opened.
  * - Opening calls the server to record a genuine open (bots never press it).
  * - Re-opening in the same browser session skips the envelope.
  * - prefers-reduced-motion: simple fade instead of the flap animation.
  */
-export function Envelope({ token, storageKey, greeting, invitedLine, coupleLine, openLabel, monogram, musicUrl, musicLabels, children }: Props) {
+export function Envelope({ token, storageKey, greeting, guestName, title, inviteLabel, invitedLine, coupleLine, openLabel, monogram, musicUrl, musicLabels, children }: Props) {
   const reduce = usePrefersReducedMotion();
   const [phase, setPhase] = useState<"closed" | "opening" | "open">("closed");
   // Already opened in this browser session? (server snapshot: no)
@@ -61,7 +70,7 @@ export function Envelope({ token, storageKey, greeting, invitedLine, coupleLine,
     } catch {
       /* ignore */
     }
-    setTimeout(() => setPhase("open"), reduce ? 250 : 1500);
+    setTimeout(() => setPhase("open"), reduce ? 250 : 1300);
   }
 
   return (
@@ -79,10 +88,10 @@ export function Envelope({ token, storageKey, greeting, invitedLine, coupleLine,
               onClick={() => (playing ? audio.current?.pause() : void audio.current?.play())}
               aria-label={playing ? musicLabels.pause : musicLabels.play}
               aria-pressed={playing}
-              className="fixed right-4 bottom-4 z-40 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 focus-visible:ring-4 focus-visible:ring-gold/50"
+              className="ticket-seal fixed right-4 bottom-4 z-40 flex size-12 items-center justify-center rounded-full text-[#f0d27e] ring-1 ring-[#e6c97a]/70 focus-visible:ring-4 focus-visible:ring-gold/50"
             >
               {playing ? <Pause className="size-5" aria-hidden /> : <Music2 className="size-5" aria-hidden />}
-              {playing && <span aria-hidden className="absolute inset-0 rounded-full border-2 border-primary motion-safe:animate-ping" />}
+              {playing && <span aria-hidden className="absolute inset-0 rounded-full border-2 border-[#9a3447] motion-safe:animate-ping" />}
             </button>
           )}
         </>
@@ -95,63 +104,76 @@ export function Envelope({ token, storageKey, greeting, invitedLine, coupleLine,
             role="dialog"
             aria-modal="true"
             aria-labelledby="envelope-greeting"
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-gradient-to-b from-ivory via-lavender to-soft-purple px-5"
+            className="ticket-silk fixed inset-0 z-50 flex items-center justify-center overflow-hidden px-6"
             exit={{ opacity: 0 }}
-            transition={{ duration: reduce ? 0.2 : 0.6 }}
+            transition={{ duration: reduce ? 0.2 : 0.7, delay: reduce ? 0 : 0.35 }}
           >
+            <GoldGradientDefs />
+            {/* thin double gold frame with kbach corners */}
+            <div aria-hidden className="pointer-events-none absolute inset-3 rounded-2xl border border-[#c9a24e]/90 sm:inset-5" />
+            <div aria-hidden className="pointer-events-none absolute inset-[17px] rounded-xl border border-[#c9a24e]/45 sm:inset-[25px]" />
+            <KbachCorner className="absolute top-1 left-1 size-20 text-[#c79a3e] sm:top-3 sm:left-3" />
+            <KbachCorner className="absolute top-1 right-1 size-20 -scale-x-100 text-[#c79a3e] sm:top-3 sm:right-3" />
+            <KbachCorner className="absolute bottom-1 left-1 size-20 -scale-y-100 text-[#c79a3e] sm:bottom-3 sm:left-3" />
+            <KbachCorner className="absolute right-1 bottom-1 size-20 rotate-180 text-[#c79a3e] sm:right-3 sm:bottom-3" />
             <Petals disabled={!!reduce} />
-            <div className="relative w-full max-w-sm [perspective:1200px]">
-              {/* Envelope body */}
-              <div className="relative aspect-[4/3] w-full">
-                <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-background to-lavender shadow-[0_30px_60px_-20px_rgba(81,52,119,0.35)]" />
-                {/* Letter inside the envelope; slides up out of it when opened */}
+
+            <div className="relative w-full max-w-md text-center">
+              <div aria-hidden className="flex items-center justify-center">
+                <PlaqueOrnament className="-mr-2 h-10 w-16" />
+                <LotusMark className="h-9 w-12 text-[#c79a3e]" />
+                <PlaqueOrnament className="-ml-2 h-10 w-16 -scale-x-100" />
+              </div>
+              <p className="text-gold-foil mt-2 font-display text-xl leading-loose">{title}</p>
+              <p className="text-gold-foil font-display text-4xl leading-loose sm:text-5xl">{coupleLine}</p>
+
+              {/* burgundy satin ribbon across the whole screen, with a wax seal; parts when opened */}
+              <div aria-hidden className="relative left-1/2 my-6 h-9 w-screen -translate-x-1/2">
                 <motion.div
-                  className="absolute inset-x-[6%] top-[6%] bottom-[8%] flex items-start justify-center rounded-xl border border-gold/40 bg-background px-4 pt-5 shadow-md"
-                  animate={state === "opening" && !reduce ? { y: "-55%" } : { y: 0 }}
-                  transition={{ delay: 0.55, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                  aria-hidden
-                >
-                  <p className="text-center font-display text-base leading-relaxed text-purple-deep">{coupleLine}</p>
-                </motion.div>
-                {/* Front pocket (covers the letter) */}
-                <div
-                  className="absolute inset-x-0 bottom-0 h-full rounded-2xl bg-gradient-to-t from-background to-ivory"
-                  style={{ clipPath: "polygon(0 35%, 50% 72%, 100% 35%, 100% 100%, 0 100%)" }}
+                  className="ticket-satin absolute inset-y-0 left-0 w-1/2 border-y border-[#d8b45e]/80"
+                  animate={state === "opening" && !reduce ? { x: "-100%" } : { x: 0 }}
+                  transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1], delay: 0.25 }}
                 />
-                {/* Flap */}
                 <motion.div
-                  className="absolute inset-x-0 top-0 h-[62%] origin-top rounded-t-2xl bg-gradient-to-b from-soft-purple to-lavender"
-                  style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)", backfaceVisibility: "hidden" }}
-                  animate={state === "opening" && !reduce ? { rotateX: 180 } : { rotateX: 0 }}
-                  transition={{ duration: 0.6, ease: "easeInOut" }}
-                  aria-hidden
+                  className="ticket-satin absolute inset-y-0 right-0 w-1/2 border-y border-[#d8b45e]/80"
+                  animate={state === "opening" && !reduce ? { x: "100%" } : { x: 0 }}
+                  transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1], delay: 0.25 }}
                 />
-                {/* Wax seal */}
                 <motion.div
-                  className="absolute top-[52%] left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary font-serif text-lg text-primary-foreground shadow-lg ring-4 ring-gold/40"
-                  animate={state === "opening" ? { scale: 0, opacity: 0 } : { scale: 1, opacity: 1 }}
-                  transition={{ duration: 0.3 }}
-                  aria-hidden
+                  className="ticket-seal absolute top-1/2 left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full ring-1 ring-[#e6c97a]/70"
+                  animate={state === "opening" ? { scale: 1.25, opacity: 0 } : { scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.35 }}
                 >
-                  {monogram}
+                  <span className="flex size-12 items-center justify-center rounded-full border border-dashed border-[#e6c97a]/80 font-serif text-base text-[#f0d27e]">
+                    {monogram}
+                  </span>
                 </motion.div>
               </div>
 
-              <div className="relative mt-8 text-center">
-                <p id="envelope-greeting" className="font-serif text-2xl text-purple-deep">
-                  {greeting}
-                </p>
-                <p className="mt-2 text-sm text-muted-foreground">{invitedLine}</p>
-                <button
-                  ref={button}
-                  type="button"
-                  onClick={open}
-                  disabled={state !== "closed"}
-                  className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-primary px-8 text-base font-medium text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-purple-deep focus-visible:ring-4 focus-visible:ring-gold/50 disabled:opacity-80"
+              <p className="text-sm text-[#6b1a2b]">{inviteLabel}</p>
+              {/* guest name on a gold-framed plaque */}
+              <div className="mt-1 flex items-center justify-center">
+                <PlaqueOrnament className="-mr-3 h-12 w-[4.5rem] shrink-0" />
+                <p
+                  id="envelope-greeting"
+                  aria-label={greeting}
+                  className="min-w-0 rounded-full border-2 border-[#c9a24e] bg-[#fffdf8] px-5 py-0.5 font-display text-xl leading-loose text-[#6b1a2b] shadow-[inset_0_0_0_3px_#fffdf8,inset_0_0_0_4px_rgba(201,162,78,0.55),0_3px_10px_-4px_rgba(77,15,29,0.35)]"
                 >
-                  {openLabel}
-                </button>
+                  {guestName}
+                </p>
+                <PlaqueOrnament className="-ml-3 h-12 w-[4.5rem] shrink-0 -scale-x-100" />
               </div>
+              <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-[#5b3a24]">{invitedLine}</p>
+
+              <button
+                ref={button}
+                type="button"
+                onClick={open}
+                disabled={state !== "closed"}
+                className="mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(180deg,#f6dc8e,#d9a947_55%,#b8862e)] px-8 text-base font-medium text-[#4d0f1d] shadow-[0_8px_20px_-8px_rgba(122,80,20,0.7),inset_0_1px_0_rgba(255,255,255,0.6)] ring-1 ring-[#a87a2a] transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a5a12] disabled:opacity-80"
+              >
+                <MailOpen className="size-5" aria-hidden /> {openLabel}
+              </button>
             </div>
           </motion.div>
         )}
@@ -181,7 +203,7 @@ function Petals({ disabled }: { disabled: boolean }) {
       {petals.map((left, i) => (
         <motion.span
           key={left}
-          className="absolute -top-6 block size-3 rounded-[60%_0_60%_0] bg-soft-purple/80"
+          className="absolute -top-6 block size-3 rounded-[60%_0_60%_0] bg-[#d9b25e]/70"
           style={{ left: `${left}%` }}
           animate={{ y: ["0vh", "110vh"], x: [0, i % 2 ? 30 : -30, 0], rotate: [0, 180, 360] }}
           transition={{ duration: 12 + i * 2, repeat: Infinity, delay: i * 1.6, ease: "linear" }}

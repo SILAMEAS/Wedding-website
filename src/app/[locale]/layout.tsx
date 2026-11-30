@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 }
 
 export const viewport: Viewport = {
-  themeColor: "#7651A8",
+  themeColor: "#5a1424",
   width: "device-width",
   initialScale: 1,
 };
@@ -36,7 +36,8 @@ export default async function PublicRootLayout({ children, params }: LayoutProps
 
   return (
     <html lang={htmlLang(locale)} className={fontVariables}>
-      <body className="min-h-dvh bg-background">
+      {/* Traditional silk / burgundy / gold theme for the guests' side (see .theme-silk in globals.css). */}
+      <body className="theme-silk ticket-silk min-h-dvh bg-fixed">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"

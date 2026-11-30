@@ -39,6 +39,13 @@ export const storySchema = z.object({
   howWeMet: loc(3000),
   journey: loc(3000),
   engagement: loc(3000),
+  // Traditional invitation details (kept in the same story JSON):
+  groomFather: loc(100),
+  groomMother: loc(100),
+  brideFather: loc(100),
+  brideMother: loc(100),
+  /** Khmer lunar date as the family's astrologer gave it, e.g. "ថ្ងៃចន្ទ ១០កើត ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ព.ស. ២៥៧០". */
+  lunarDate: loc(200),
   groomPortraitAssetId: assetId,
   bridePortraitAssetId: assetId,
 });

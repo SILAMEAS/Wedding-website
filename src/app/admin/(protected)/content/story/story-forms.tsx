@@ -23,6 +23,11 @@ type Story = {
   howWeMet: Loc;
   journey: Loc;
   engagement: Loc;
+  groomFather: Loc;
+  groomMother: Loc;
+  brideFather: Loc;
+  brideMother: Loc;
+  lunarDate: Loc;
   groomPortraitAssetId: string | null;
   bridePortraitAssetId: string | null;
 };
@@ -58,6 +63,17 @@ export function StoryForm({ defaults, previews }: { defaults: Story; previews: {
           {(["groomIntro", "brideIntro", "howWeMet", "journey", "engagement"] as const).map((k) => (
             <LocalizedField key={k} id={k} label={t(k)} multiline rows={k.endsWith("Intro") ? 3 : 5} value={v[k]} onChange={(x) => set(k, x)} error={errorFor(errors, k)} maxLength={k.endsWith("Intro") ? 2000 : 3000} />
           ))}
+          <fieldset className="space-y-4 rounded-xl border border-soft-purple bg-lavender/30 p-4">
+            <legend className="px-1 font-serif text-lg text-purple-deep">{t("traditional")}</legend>
+            <p className="text-sm text-muted-foreground">{t("traditionalHint")}</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {(["groomFather", "groomMother", "brideFather", "brideMother"] as const).map((k) => (
+                <LocalizedField key={k} id={k} label={t(k)} value={v[k]} onChange={(x) => set(k, x)} error={errorFor(errors, k)} maxLength={100} />
+              ))}
+            </div>
+            <LocalizedField id="lunarDate" label={t("lunarDate")} value={v.lunarDate} onChange={(x) => set("lunarDate", x)} error={errorFor(errors, "lunarDate")} maxLength={200} />
+            <p className="text-xs text-muted-foreground">{t("lunarDateHint")}</p>
+          </fieldset>
           <Button type="submit" disabled={pending}>{pending ? tc("saving") : tc("save")}</Button>
         </form>
       </CardContent>

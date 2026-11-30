@@ -75,7 +75,7 @@ export async function Hero({
           {isPast ? (
             <p className="mx-auto max-w-xl font-serif text-xl text-purple-deep">{postWeddingMessage || t("postWedding")}</p>
           ) : (
-            <Countdown target={weddingDate.toISOString()} numberLocale={intlLocale(locale)} />
+            <Countdown target={weddingDate.toISOString()} numberLocale={locale === "kh" ? "km-KH-u-nu-khmr" : intlLocale(locale)} />
           )}
         </div>
       ) : (

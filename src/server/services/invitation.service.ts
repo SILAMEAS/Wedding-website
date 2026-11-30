@@ -8,7 +8,7 @@ import { isWellFormedToken } from "@/lib/security/crypto";
 import { decryptInvitationToken, hashInvitationToken, invitationUrl, newInvitationToken } from "@/lib/security/tokens";
 import type { AdminContext, Db } from "@/server/context";
 import { AppError, isUniqueViolation } from "@/server/errors";
-import { recordAudit } from "./audit.service";
+import { actorLabelFor, recordAudit } from "./audit.service";
 import { PAGE_SIZE } from "./guest.service";
 
 /*
@@ -232,6 +232,61 @@ export async function revealInvitationLink(
   const url = invitationUrl(decryptInvitationToken(ciphertext), locale);
   await recordAudit(prisma, ctx, { action: purpose === "qr_download" ? "invitation.qr_download" : "invitation.link_reveal", entityType: "Invitation", entityId: id });
   return { url, locale };
+}
+
+export type PrintableInvitation = {
+  id: string;
+  capacity: number;
+  owner: { nameEn: string | null; nameKh: string | null };
+  url: string;
+  /** The guest's own language (preferred, else the default). */
+  locale: AppLocale;
+};
+
+/**
+ * Every ACTIVE invitation with a live link, decrypted for printing tickets.
+ * One query plus one bulk audit insert (a QR download entry per invitation),
+ * so it stays fast against a remote database.
+ */
+export async function revealActiveLinksForPrint(ctx: AdminContext, defaultLocale: AppLocale): Promise<PrintableInvitation[]> {
+  const rows = await prisma.invitation.findMany({
+    where: { status: "ACTIVE", tokens: { some: { status: "ACTIVE" } } },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      capacity: true,
+      preferredLocale: true,
+      guest: { select: { nameEn: true, nameKh: true } },
+      group: { select: { nameEn: true, nameKh: true } },
+      tokens: { where: { status: "ACTIVE" }, select: { tokenCiphertext: true }, take: 1 },
+    },
+  });
+
+  const out: PrintableInvitation[] = [];
+  for (const r of rows) {
+    const ciphertext = r.tokens[0]?.tokenCiphertext;
+    const owner = r.guest ?? r.group;
+    if (!ciphertext || !owner) continue;
+    const locale = (r.preferredLocale as AppLocale | null) ?? defaultLocale;
+    out.push({ id: r.id, capacity: r.capacity, owner, url: invitationUrl(decryptInvitationToken(ciphertext), locale), locale });
+  }
+  // Alphabetical by Khmer name (falling back to English) so the printed stack is easy to hand out.
+  out.sort((a, b) => (a.owner.nameKh || a.owner.nameEn || "").localeCompare(b.owner.nameKh || b.owner.nameEn || "", "km"));
+
+  if (out.length > 0) {
+    await prisma.auditLog.createMany({
+      data: out.map((r) => ({
+        adminUserId: ctx.adminUserId,
+        actorLabel: actorLabelFor(ctx),
+        action: "invitation.qr_download",
+        entityType: "Invitation",
+        entityId: r.id,
+        metadata: { bulk: true },
+        ipHash: ctx.ipHash,
+      })),
+    });
+  }
+  return out;
 }
 
 // ------------------------------------------------------------------ queries

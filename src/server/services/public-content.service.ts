@@ -189,6 +189,11 @@ export async function getInvitationContent(locale: AppLocale) {
     engagement: t(story.engagement, locale),
   };
   const hasStory = Object.values(storyText).some(Boolean) || milestones.length > 0;
+  const traditional = {
+    groomParents: [t(story.groomFather, locale), t(story.groomMother, locale)].filter(Boolean),
+    brideParents: [t(story.brideFather, locale), t(story.brideMother, locale)].filter(Boolean),
+    lunarDate: t(story.lunarDate, locale),
+  };
 
   return {
     ...basics,
@@ -198,6 +203,7 @@ export async function getInvitationContent(locale: AppLocale) {
     music,
     sections: { ...sections, story: sections.story && hasStory },
     story: { ...storyText, groomPortrait: img(s?.groomPortraitAssetId), bridePortrait: img(s?.bridePortraitAssetId) },
+    traditional,
     milestones: milestones.map((m) => ({ id: m.id, occurredOn: m.occurredOn, title: t(m.title, locale), body: t(m.body, locale), image: img(m.imageAssetId) })),
     events,
     locations,

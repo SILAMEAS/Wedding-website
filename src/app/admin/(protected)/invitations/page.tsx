@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Printer } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { DataTable } from "@/components/admin/data-table";
@@ -37,6 +38,12 @@ export default async function InvitationsPage({ searchParams }: PageProps<"/admi
         actions={
           <>
             <ExportButtons resource="invitations" filters={{ type: filters.type, status: filters.status, rsvp: filters.rsvp, opened: filters.opened }} />
+            <Button asChild variant="outline">
+              {/* Plain <a>: rendering tickets decrypts and audits every link, so it must never be prefetched. */}
+              <a href="/admin/invitations/print-all" target="_blank" rel="noopener">
+                <Printer aria-hidden /> {t("printAll")}
+              </a>
+            </Button>
             <Button asChild>
               <Link href="/admin/invitations/new">{t("new")}</Link>
             </Button>

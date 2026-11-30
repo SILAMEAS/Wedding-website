@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Printer, QrCode, RefreshCw } from "lucide-react";
+import { Eye, Printer, QrCode, RefreshCw, Send, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -23,7 +23,7 @@ import {
 } from "@/server/actions/invitation.actions";
 
 /** The link is hidden by default; revealing it decrypts the token server-side and is audited. */
-export function LinkPanel({ invitationId, autoReveal = false }: { invitationId: string; autoReveal?: boolean }) {
+export function LinkPanel({ invitationId, guestName, autoReveal = false }: { invitationId: string; guestName: string; autoReveal?: boolean }) {
   const t = useTranslations("Admin.invitations");
   const { run, pending } = useAction();
   const [url, setUrl] = useState<string | null>(null);
@@ -63,7 +63,10 @@ export function LinkPanel({ invitationId, autoReveal = false }: { invitationId: 
         )}
         <div className="flex flex-wrap gap-2">
           {url ? (
-            <CopyButton value={url} label={t("copyLink")} />
+            <>
+              <CopyButton value={url} label={t("copyLink")} />
+              <ShareButtons url={url} text={t("shareMessage", { name: guestName })} />
+            </>
           ) : (
             <Button
               variant="outline"
@@ -218,5 +221,34 @@ export function InvitationSettingsForm({ defaults }: { defaults: SettingsDefault
         </form>
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * Send the personal link straight to Telegram (opens Telegram with the link and a
+ * short message ready to send), or through the phone's own share menu
+ * (Telegram, Messenger, SMS…) where the browser supports it.
+ */
+function ShareButtons({ url, text }: { url: string; text: string }) {
+  const t = useTranslations("Admin.invitations");
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function"), 0);
+    return () => clearTimeout(id);
+  }, []);
+  const telegram = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+  return (
+    <>
+      <Button asChild variant="outline" size="sm">
+        <a href={telegram} target="_blank" rel="noopener noreferrer">
+          <Send aria-hidden /> {t("shareTelegram")}
+        </a>
+      </Button>
+      {canShare && (
+        <Button variant="outline" size="sm" onClick={() => void navigator.share({ title: text, text, url }).catch(() => undefined)}>
+          <Share2 aria-hidden /> {t("shareOther")}
+        </Button>
+      )}
+    </>
   );
 }

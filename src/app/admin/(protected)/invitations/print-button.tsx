@@ -3,9 +3,9 @@
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function PrintButton({ label }: { label: string }) {
+export function PrintButton({ label, className }: { label: string; className?: string }) {
   return (
-    <Button className="mt-6 print:hidden" onClick={() => window.print()}>
+    <Button className={className} onClick={() => window.print()}>
       <Printer aria-hidden /> {label}
     </Button>
   );

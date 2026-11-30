@@ -8,7 +8,7 @@ import { invitationTone, rsvpTone, StatusBadge } from "@/components/admin/status
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { AppLocale } from "@/i18n/locales";
 import { formatDate, formatDateTime, toPhnomPenhLocalInput } from "@/lib/dates";
-import { bilingualName } from "@/lib/names";
+import { bilingualName, displayName } from "@/lib/names";
 import { AppError } from "@/server/errors";
 import { requireAdmin } from "@/server/policies/admin";
 import { getInvitation } from "@/server/services/invitation.service";
@@ -51,7 +51,7 @@ export default async function InvitationDetailPage({ params, searchParams }: Pag
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
-          {!revoked && <LinkPanel invitationId={inv.id} autoReveal={isNew} />}
+          {!revoked && <LinkPanel invitationId={inv.id} guestName={owner ? displayName(owner, locale) : ""} autoReveal={isNew} />}
 
           <Card>
             <CardHeader>

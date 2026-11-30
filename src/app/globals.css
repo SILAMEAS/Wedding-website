@@ -62,6 +62,51 @@
   --sidebar-ring: var(--wedding-purple);
 }
 
+/*
+ * Traditional theme for the guests' side of the site (cream silk, burgundy,
+ * gold), matching the printed ticket and the invitation cover. It re-points the
+ * same palette and semantic tokens, so every public component follows without
+ * changes; the admin keeps the purple theme. Semantic tokens are repeated here
+ * because custom properties resolve where they are declared.
+ */
+.theme-silk {
+  --wedding-purple: #7a2033;
+  --wedding-purple-deep: #5a1424;
+  --wedding-lavender: #f6eedf;
+  --wedding-soft-purple: #ead9bb;
+  --wedding-ivory: #fbf6ec;
+  --wedding-gold: #c9a24e;
+  --wedding-gold-ink: #85662a;
+  --wedding-text: #3b2417;
+  --wedding-muted: #8a6a4a;
+  --wedding-muted-strong: #6f5236;
+  --wedding-border: #e8d9bd;
+
+  --background: #fbf6ec;
+  --foreground: var(--wedding-text);
+  --card: #fffdf8;
+  --card-foreground: var(--wedding-text);
+  --popover: #fffdf8;
+  --popover-foreground: var(--wedding-text);
+  --primary: var(--wedding-purple);
+  --primary-foreground: #fffdf8;
+  --secondary: var(--wedding-lavender);
+  --secondary-foreground: var(--wedding-purple-deep);
+  --muted: var(--wedding-lavender);
+  --muted-foreground: var(--wedding-muted-strong);
+  --accent: var(--wedding-soft-purple);
+  --accent-foreground: var(--wedding-purple-deep);
+  --border: var(--wedding-border);
+  --input: var(--wedding-border);
+  --ring: var(--wedding-purple);
+  --sidebar: var(--wedding-ivory);
+  --sidebar-primary: var(--wedding-purple);
+  --sidebar-accent: var(--wedding-lavender);
+  --sidebar-accent-foreground: var(--wedding-purple-deep);
+  --sidebar-border: var(--wedding-border);
+  --sidebar-ring: var(--wedding-purple);
+}
+
 @theme inline {
   /* Brand utilities: bg-lavender, text-gold, bg-ivory, text-purple-deep … */
   --color-purple: var(--wedding-purple);
@@ -120,6 +165,10 @@
   --font-heading: var(--font-serif);
   /* Traditional Khmer display face for couple names / ceremonial titles. */
   --font-display: var(--font-cormorant), var(--font-moul), var(--font-noto-serif-khmer), serif;
+  /* Wedding ticket: Moul for ceremonial titles, Battambang for Khmer text.
+     Both only carry Khmer glyphs, so Latin text falls through to Cormorant. */
+  --font-ticket-title: var(--font-moul), var(--font-cormorant), serif;
+  --font-ticket: var(--font-battambang), var(--font-cormorant), var(--font-noto-serif-khmer), serif;
 }
 
 @layer base {
@@ -151,6 +200,41 @@
 }
 
 @layer components {
+  /* Gold-foil lettering for the wedding ticket (titles, couple's names): a metallic
+     gradient clipped to the text, with a fine dark edge and a warm glow so it stays
+     legible over a photo. */
+  .text-gold-foil {
+    background-image: linear-gradient(180deg, #fff3c4 0%, #f1c862 38%, #b98428 68%, #f4d98c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 1px 0 rgb(92 60 12 / 0.45)) drop-shadow(0 0 6px rgb(255 236 170 / 0.55));
+  }
+
+  /* Cream silk paper for the ticket: a soft diagonal sheen over a fine woven texture. */
+  .ticket-silk {
+    background-color: #f3e9d8;
+    background-image:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.22) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgb(120 90 50 / 0.035) 0 1px, transparent 1px 4px),
+      linear-gradient(115deg, #e9dcc4 0%, #f8f1e4 28%, #efe3cf 52%, #faf4ea 72%, #e7d8bd 100%);
+  }
+  /* Burgundy satin ribbon (and the stub): deep red with a light band like satin. */
+  .ticket-satin {
+    background-image: linear-gradient(180deg, #4d0f1d 0%, #7d2236 38%, #9a3447 50%, #7d2236 62%, #4d0f1d 100%);
+  }
+  .ticket-satin-panel {
+    background-image: linear-gradient(160deg, #5a1424 0%, #7a2033 45%, #5a1424 100%);
+  }
+  /* Wax seal on the ribbon. */
+  .ticket-seal {
+    background-image: radial-gradient(circle at 35% 30%, #b0485c 0%, #7a1f33 45%, #4d0f1d 100%);
+    box-shadow:
+      0 4px 10px -2px rgb(40 8 16 / 0.6),
+      inset 0 2px 3px rgb(255 255 255 / 0.25),
+      inset 0 -3px 6px rgb(0 0 0 / 0.35);
+  }
+
   /* Small spaced-out label above headings. Letter-spacing breaks apart Khmer
      consonant clusters, so it is only applied to Latin text. */
   .eyebrow {
@@ -178,6 +262,12 @@
   [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
+  }
+  /* Keep the ticket's purple stub, gold ornaments and ivory paper when printing. */
+  .wedding-ticket,
+  .wedding-ticket * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 

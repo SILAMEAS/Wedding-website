@@ -389,7 +389,22 @@
       "overrideReasonHint": "e.g. “Guest phoned to confirm”. Saved in the history.",
       "rsvpHistory": "Reply history",
       "byCouple": "by the couple",
-      "byGuest": "by the guest"
+      "byGuest": "by the guest",
+      "printAll": "Print all tickets",
+      "printAllTitle": "Wedding tickets",
+      "printAllCount": "{count, plural, one {# active invitation} other {# active invitations}}",
+      "printAllEmpty": "There are no active invitations to print.",
+      "ticketLanguage": "Ticket language",
+      "langGuest": "Guest's language",
+      "printHint": "In the print dialog choose A4, scale 100% and turn on “Background graphics”. Each ticket contains the guest's private link — hand it only to that guest.",
+      "downloadTicket": "Download image",
+      "downloadTicketFailed": "The image could not be created. Please try again, or use Print → Save as PDF.",
+      "shareTelegram": "Send via Telegram",
+      "shareOther": "Share…",
+      "shareMessage": "Dear {name}, with great joy we invite you to our wedding. Please open your personal invitation:",
+      "ticketPhoto": "Background",
+      "ticketPhotoOn": "Photo",
+      "ticketPhotoOff": "Plain (less ink)"
     },
     "security": {
       "title": "Security",
@@ -497,7 +512,15 @@
       "music": "Background music (optional)",
       "musicHint": "MP3 or M4A, up to 15 MB. Starts when a guest taps “Open invitation”; guests can pause it.",
       "chooseMusic": "Choose music",
-      "replaceMusic": "Replace music"
+      "replaceMusic": "Replace music",
+      "traditional": "Traditional invitation details",
+      "traditionalHint": "Shown at the top of the invitation, as on a printed Khmer wedding card. Leave empty to hide.",
+      "groomFather": "Groom's father",
+      "groomMother": "Groom's mother",
+      "brideFather": "Bride's father",
+      "brideMother": "Bride's mother",
+      "lunarDate": "Khmer lunar date",
+      "lunarDateHint": "Write it exactly as your family's astrologer or the monk gave it, e.g. ថ្ងៃចន្ទ ១០កើត ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ព.ស. ២៥៧០"
     },
     "events": {
       "title": "Schedule",
@@ -1005,5 +1028,35 @@
     "proofHint": "Only the couple can see it. JPEG, PNG or WebP up to 5 MB.",
     "sending": "Sending…",
     "notifySend": "Send"
+  },
+  "Ticket": {
+    "title": "The Wedding Celebration",
+    "invite": "We cordially invite",
+    "honour": "to join us as an honoured guest at the wedding of",
+    "groom": "The Groom",
+    "bride": "The Bride",
+    "and": "&",
+    "date": "Date",
+    "programme": "Programme",
+    "dateTba": "Date to be announced",
+    "blessing": "Your presence will be our greatest honour and joy.",
+    "admission": "Admission",
+    "guests": "Guests",
+    "seatsValue": "{count}",
+    "scan": "Please show this QR code at the entrance",
+    "keep": "Keep this ticket for the wedding day"
+  },
+  "Traditional": {
+    "groomSide": "Groom's family",
+    "brideSide": "Bride's family",
+    "invite": "Respectfully invite you",
+    "intro": "Together with our families, we are honoured to invite you to celebrate the wedding of our son and daughter",
+    "son": "Our son",
+    "pairedWith": "to be joined with",
+    "daughter": "Our daughter",
+    "correspondsTo": "corresponding to {date}",
+    "addToCalendar": "Add to calendar",
+    "googleCalendar": "Google Calendar",
+    "weddingTitle": "Wedding of {names}"
   }
 }

@@ -12,6 +12,7 @@ import { PublicHeader } from "@/components/invitation/public-header";
 import { SiteFooter } from "@/components/invitation/site-footer";
 import { StatusView } from "@/components/invitation/status-view";
 import { StorySection } from "@/components/invitation/story-section";
+import { TraditionalSection } from "@/components/invitation/traditional-section";
 import { resolveTokenForPage } from "@/components/invitation/token-page";
 import { displayName } from "@/lib/names";
 import { recordInvitationAccess } from "@/server/services/invitation.service";
@@ -42,8 +43,9 @@ export default async function InvitationPage({ params }: PageProps<"/[locale]/in
   // Log after the response is sent; previews/bots are flagged inside.
   after(() => recordInvitationAccess(inv.invitationId, inv.tokenId, "LANDING", userAgent));
 
-  const [t, content, rsvpRules, rsvp, wishesOn, wishes, giftSettings, paymentMethods] = await Promise.all([
+  const [t, tTicket, content, rsvpRules, rsvp, wishesOn, wishes, giftSettings, paymentMethods] = await Promise.all([
     getTranslations({ locale, namespace: "Invitation" }),
+    getTranslations({ locale, namespace: "Ticket" }),
     getInvitationContent(locale),
     getRsvpRules(inv.invitationId),
     getCurrentRsvp(inv.invitationId),
@@ -80,6 +82,9 @@ export default async function InvitationPage({ params }: PageProps<"/[locale]/in
       token={token}
       storageKey={`opened:${inv.invitationId}`}
       greeting={t("dear", { name: guestName })}
+      guestName={guestName}
+      title={tTicket("title")}
+      inviteLabel={tTicket("invite")}
       invitedLine={t("invitedLine")}
       coupleLine={coupleLine}
       openLabel={t("open")}
@@ -100,6 +105,14 @@ export default async function InvitationPage({ params }: PageProps<"/[locale]/in
           hero={content.hero}
           greeting={t("dear", { name: guestName })}
           nextId={nav[0]?.href.slice(1) ?? null}
+        />
+        <TraditionalSection
+          locale={locale}
+          groom={content.groom}
+          bride={content.bride}
+          weddingDate={content.weddingDate}
+          traditional={content.traditional}
+          hasEvents={content.events.length > 0}
         />
         {show.story && <StorySection locale={locale} content={content} />}
         {show.events && <EventsSection locale={locale} events={content.events} />}
